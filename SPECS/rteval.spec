@@ -2,7 +2,7 @@
 %{!?python_ver: %define python_ver %(%{__python} -c "import sys ; print sys.version[:3]")}
 
 Name:		rteval
-Version:	2.3
+Version:	2.5
 Release:	1%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
@@ -25,6 +25,7 @@ Requires:	bzip2
 Requires:       kernel-headers
 BuildArch:	noarch
 Obsoletes:	rteval <= 1.7
+Requires:	numactl
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -94,6 +95,15 @@ rm -rf $RPM_BUILD_ROOT
 /usr/bin/rteval
 
 %changelog
+* Thu Dec 10 2015 Clark Williams <williams@refhat.com> - 2.5-1
+- stop using old numactl --cpubind argument
+
+* Wed Dec  9 2015 Clark Williams <williams@refhat.com> - 2.4.2
+- added Require of package numactl
+
+* Tue Nov 17 2015 Clark Williams <williams@refhat.com> - 2.4.1
+- rework hackbench load to not generate cross-node traffic [1282826]
+
 * Wed Aug 12 2015 Clark Williams <williams@redhat.com> - 2.3-1
 - comment out HWLatDetect module from default config [1245699]
 
