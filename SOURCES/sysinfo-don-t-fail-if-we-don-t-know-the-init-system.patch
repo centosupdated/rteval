@@ -1,0 +1,32 @@
+From 74432794f6bf0bcb984cf53982e9495163b76b3a Mon Sep 17 00:00:00 2001
+From: Clark Williams <williams@redhat.com>
+Date: Tue, 12 Sep 2017 13:36:31 -0500
+Subject: [PATCH 08/11] sysinfo: don't fail if we don't know the init system
+
+Signed-off-by: Clark Williams <williams@redhat.com>
+---
+ rteval/sysinfo/services.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/rteval/sysinfo/services.py b/rteval/sysinfo/services.py
+index e7c2fe0dc00e..6465d35e1b73 100644
+--- a/rteval/sysinfo/services.py
++++ b/rteval/sysinfo/services.py
+@@ -95,7 +95,8 @@ class SystemServices(object):
+             self.__log(Log.DEBUG, "Using sysvinit to get services status")
+             return self.__get_services_sysvinit()
+         else:
+-            raise RuntimeError, "Unknown init system (%s)" % self.__init
++            self.__init = 'container'
++            self.__log(Log.DEBUG, "Running inside container")
+         return {}
+ 
+ 
+@@ -133,4 +134,3 @@ def unit_test(rootdir):
+ 
+ if __name__ == '__main__':
+     sys.exit(unit_test(None))
+-
+-- 
+2.9.5
+

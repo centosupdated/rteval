@@ -3,7 +3,7 @@
 
 Name:		rteval
 Version:	2.14
-Release:	1%{?dist}
+Release:	9%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -19,10 +19,10 @@ Requires:	python-dmidecode >= 3.10
 Requires:	rt-tests >= 0.97
 Requires:	rteval-loads >= 1.4
 Requires:	rteval-common => %{version}-%{release}
-Requires:	trace-cmd
 Requires:	sysstat
 Requires:	bzip2
 Requires:       kernel-headers
+Requires:	sos
 BuildArch:	noarch
 Obsoletes:	rteval <= 1.7
 Requires:	numactl
@@ -41,11 +41,24 @@ to the screen.
 Summary: Common rteval files
 BuildArch: noarch
 
+Patch1: rteval-add-the-proc-cmdline-to-rteval-report.patch
+Patch2: rteval-hackbench.py.patch
+Patch3: Improve-error-handling-if-cyclictest-fails-to.patch
+Patch4: systopology.py-Remove-underscore-from-sysread.patch
+Patch5: sysinfo-don-t-fail-if-we-don-t-know-the-init-system.patch
+Patch6: rteval-Remove-rteval-sysinfo-systopology.py.patch
+
 %description common
 Common files used by rteval, rteval-xmlrpc and rteval-parser
 
 %prep
 %setup -q
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
+%patch6 -p1
 
 # version sanity check (make sure specfile and rteval.py match)
 cp rteval/version.py rtevalversion.py
@@ -95,6 +108,39 @@ rm -rf $RPM_BUILD_ROOT
 /usr/bin/rteval
 
 %changelog
+* Fri Oct 27 2017 John Kacur <jkacur@redhat.com> - 2.14-9
+- Remove redundant files for clarity.
+Resolves: rhbz1504162
+
+* Fri Oct 27 2017 John Kacur <jkacur@redhat.com> - 2.14-8
+- Don't fail if we don't know the init system
+Resolves: rhbz1504168
+
+* Fri Oct 20 2017 John Kacur <jkacur@redhat.com> - 2.14-7
+- Remove underscore from sysread function in systopology.py
+Resolves: rhbz1504164
+
+* Fri Oct 20 2017 John Kacur <jkacur@redhat.com> - 2.14-6
+- Improve error handling if cyclictest fails to run
+Resolves: rhbz1504159
+
+* Fri Oct 20 2017 John Kacur <jkacur@redhat.com> - 2.14-5
+- Remove trace-cmd from Requires, since it is not needed to run rteval
+Resolves: rhbz1504173
+
+* Mon Oct 16 2017 John Kacur <jkacur@redhat.com> - 2.14-4
+- Don't sleep if hackbench fails to launch due to out-of-memory
+- Instead, exit gracefully
+Resolves: rhbz1380144
+
+* Wed Oct 11 2017 John Kacur <jkacur@redhat.com> - 2.14-3
+- Add sos as a requires since this package is needed to run sosreport
+Resolves: rhbz1500722
+
+* Wed Oct 11 2017 John Kacur <jkacur@redhat.com> - 2.14-2
+- Add the contents of the kernel boot command line to the summary report
+Resolves: rhbz1452788
+
 * Thu Mar 16 2017 Clark Williams <williams@redhat.com> - 2.14-1
 - removed leftover import of systopology from sysinfo
 
