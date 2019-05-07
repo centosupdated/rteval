@@ -1,0 +1,36 @@
+From 69a848c0030d39a9546253b27b060634852bf8e9 Mon Sep 17 00:00:00 2001
+From: Jiri Kastner <jkastner@redhat.com>
+Date: Fri, 3 Aug 2018 13:09:56 +0200
+Subject: [PATCH] rteval: remaining time fix
+
+in python3 division of integer/integer results in float.
+casting division to int gives us needed numbers.
+
+Signed-off-by: Jiri Kastner <jkastner@redhat.com>
+Signed-off-by: John Kacur <jkacur@redhat.com>
+---
+ rteval/__init__.py | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/rteval/__init__.py b/rteval/__init__.py
+index 176715f74ebd..88145b7eba1c 100644
+--- a/rteval/__init__.py
++++ b/rteval/__init__.py
+@@ -116,11 +116,11 @@ class RtEval(rtevalReport):
+ 
+     def __show_remaining_time(self, remaining):
+         r = int(remaining)
+-        days = r / 86400
++        days = int(r / 86400)
+         if days: r = r - (days * 86400)
+-        hours = r / 3600
++        hours = int(r / 3600)
+         if hours: r = r - (hours * 3600)
+-        minutes = r / 60
++        minutes = int(r / 60)
+         if minutes: r = r - (minutes * 60)
+         print("rteval time remaining: %d days, %d hours, %d minutes, %d seconds" % (days, hours, minutes, r))
+ 
+-- 
+2.14.4
+

@@ -1,0 +1,41 @@
+From 2d547eb6a7598f608a5fce44988223186cb65760 Mon Sep 17 00:00:00 2001
+From: John Kacur <jkacur@redhat.com>
+Date: Tue, 16 Oct 2018 19:23:25 +0200
+Subject: [PATCH] rteval: Disable options for remote xmlrpc server
+
+Disable options for remote xmlrpc server
+
+The simplest way to keep the code in place but disable this is to
+comment out the options where the commandline is parsed.
+
+Signed-off-by: John Kacur <jkacur@redhat.com>
+---
+ rteval-cmd | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/rteval-cmd b/rteval-cmd
+index 404d4ca0eb37..dff972f663cf 100755
+--- a/rteval-cmd
++++ b/rteval-cmd
+@@ -129,12 +129,12 @@ def parse_options(cfg, parser, cmdargs):
+     parser.add_option("-D", '--debug', dest='rteval___debugging',
+                       action='store_true', default=rtevcfg.debugging,
+                       help='turn on debug prints (default: %default)')
+-    parser.add_option("-X", '--xmlrpc-submit', dest='rteval___xmlrpc',
+-                      action='store', default=rtevcfg.xmlrpc, metavar='HOST',
+-                      help='Hostname to XML-RPC server to submit reports')
+-    parser.add_option("-P", "--xmlrpc-no-abort", dest="rteval___xmlrpc_noabort",
+-                      action='store_true', default=False,
+-                      help="Do not abort if XML-RPC server do not respond to ping request");
++    #parser.add_option("-X", '--xmlrpc-submit', dest='rteval___xmlrpc',
++    #                  action='store', default=rtevcfg.xmlrpc, metavar='HOST',
++    #                  help='Hostname to XML-RPC server to submit reports')
++    #parser.add_option("-P", "--xmlrpc-no-abort", dest="rteval___xmlrpc_noabort",
++    #                  action='store_true', default=False,
++    #                  help="Do not abort if XML-RPC server do not respond to ping request");
+     parser.add_option("-Z", '--summarize', dest='rteval___summarize',
+                       action='store_true', default=False,
+                       help='summarize an already existing XML report')
+-- 
+2.14.4
+
