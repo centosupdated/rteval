@@ -1,0 +1,27 @@
+From ed5cb77f7bcfee9833e41d675246cec310143179 Mon Sep 17 00:00:00 2001
+From: Clark Williams <williams@redhat.com>
+Date: Fri, 17 Mar 2017 16:44:32 -0500
+Subject: [PATCH 01/18] update rt-tests URL in docs/README
+
+Signed-off-by: Clark Williams <williams@redhat.com>
+---
+ README | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/README b/README
+index 1fcc34749394..62b1cd25f4fd 100644
+--- a/README
++++ b/README
+@@ -35,8 +35,7 @@ libxml2-python
+   http://xmlsoft.org/
+ 
+ rt-tests
+-   git://git.kernel.org/pub/scm/linux/kernel/git/clrkwllms/rt-tests.git
+-
++  git://git.kernel.org/pub/scm/utils/rt-tests/rt-tests.git
+ 
+ Clark Williams <williams@redhat.com> wrote rteval
+ David Sommerseth <davids@redhat.com> wrote the XML-RPC and database
+-- 
+2.14.3
+
