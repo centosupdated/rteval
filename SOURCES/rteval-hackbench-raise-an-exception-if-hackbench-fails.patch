@@ -1,0 +1,71 @@
+From 8fb395e3b28ed1398ea7f2c812cae6e4e2cd5c42 Mon Sep 17 00:00:00 2001
+From: John Kacur <jkacur@redhat.com>
+Date: Wed, 27 Mar 2019 16:53:28 +0100
+Subject: [PATCH] rteval: hackbench: raise an exception if hackbench fails to
+ run
+
+Raise an exception if hackbench fails to run, for exmaple, due to
+low memory or not being in the path
+
+Signed-off-by: John Kacur <jkacur@redhat.com>
+---
+ rteval/modules/__init__.py        |  9 ++++++++-
+ rteval/modules/loads/hackbench.py | 14 ++++++++------
+ 2 files changed, 16 insertions(+), 7 deletions(-)
+
+diff --git a/rteval/modules/__init__.py b/rteval/modules/__init__.py
+index b41653e62d09..1cf4e429ad5d 100644
+--- a/rteval/modules/__init__.py
++++ b/rteval/modules/__init__.py
+@@ -185,7 +185,14 @@ class rtevalModulePrototype(threading.Thread):
+             self.__timestamps["runloop_start"] = datetime.now()
+             while not self.shouldStop():
+                 # Run the workload
+-                self._WorkloadTask()
++                try:
++                    self._WorkloadTask()
++                except:
++                    self._log(Log.DEBUG, "failed to start workload")
++                    self._donotrun = True
++                    self.setStop()
++                    self._setRuntimeError(True)
++                    raise RuntimeError()
+ 
+                 if self.shouldStop():
+                     break
+diff --git a/rteval/modules/loads/hackbench.py b/rteval/modules/loads/hackbench.py
+index 9d3f6c834356..16dc02927f40 100644
+--- a/rteval/modules/loads/hackbench.py
++++ b/rteval/modules/loads/hackbench.py
+@@ -138,7 +138,12 @@ class Hackbench(CommandLineLoad):
+         # just do this once
+         if not self.started:
+             for n in self.nodes:
+-                self.tasks[n] = self.__starton(n)
++                try:
++                    self.tasks[n] = self.__starton(n)
++                except OSError, e:
++                    self._log(Log.DEBUG, "Error trying to launch hackbench")
++                    raise e
++
+             self.started = True
+             return
+ 
+@@ -148,12 +153,9 @@ class Hackbench(CommandLineLoad):
+                     self.tasks[n].wait()
+                     self.tasks[n] = self.__starton(n)
+             except OSError, e:
+-                if e.errno != errno.ENOMEM:
+-                    raise e
+                 # Exit gracefully without a traceback for out-of-memory errors
+-                self._log(Log.DEBUG, "ERROR, ENOMEM while trying to launch hackbench")
+-                print("out-of-memory trying to launch hackbench, exiting")
+-                sys.exit(-1)
++                self._log(Log.DEBUG, "ERROR, trying to launch hackbench")
++                raise e
+ 
+ 
+     def WorkloadAlive(self):
+-- 
+2.20.1
+

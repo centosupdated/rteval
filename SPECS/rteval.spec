@@ -3,7 +3,7 @@
 
 Name:		rteval
 Version:	2.14
-Release:	9%{?dist}
+Release:	12%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -47,6 +47,10 @@ Patch3: Improve-error-handling-if-cyclictest-fails-to.patch
 Patch4: systopology.py-Remove-underscore-from-sysread.patch
 Patch5: sysinfo-don-t-fail-if-we-don-t-know-the-init-system.patch
 Patch6: rteval-Remove-rteval-sysinfo-systopology.py.patch
+Patch7: rteval-Fix-typo-in-debug-output.patch
+Patch8: rteval-hackbench-raise-an-exception-if-hackbench-fails.patch
+Patch9: rteval-Check-whether-a-cpu-is-online.patch
+Patch10: rteval-Change-hackbench-to-use-systopology-to-calcul.patch
 
 %description common
 Common files used by rteval, rteval-xmlrpc and rteval-parser
@@ -59,6 +63,10 @@ Common files used by rteval, rteval-xmlrpc and rteval-parser
 %patch4 -p1
 %patch5 -p1
 %patch6 -p1
+%patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch10 -p1
 
 # version sanity check (make sure specfile and rteval.py match)
 cp rteval/version.py rtevalversion.py
@@ -108,6 +116,19 @@ rm -rf $RPM_BUILD_ROOT
 /usr/bin/rteval
 
 %changelog
+* Wed May 29 2019 John Kacur <jkacur@redhat.com> - 2.14-12
+- Change hackbench to use systopology to calculate online cpus
+- Fix systopology and misc.py to check whether cpu is online
+Resolves: rhbz#1698238
+
+* Wed Mar 27 2019 John Kacur <jkacur@redhat.com> - 2.14-11
+- raise an exception if hackbench fails to run
+Resolves: rhbz#1523279
+
+* Tue Dec 18 2018 John Kacur <jkacur@redhat.com> - 2.14-10
+- Fix typo in debug output
+Resolves: rhbz#1659973
+
 * Fri Oct 27 2017 John Kacur <jkacur@redhat.com> - 2.14-9
 - Remove redundant files for clarity.
 Resolves: rhbz1504162
