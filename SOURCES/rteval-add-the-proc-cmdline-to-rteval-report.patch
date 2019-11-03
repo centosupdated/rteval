@@ -1,0 +1,115 @@
+From fc383a1831ec556e61cf69a7e527bf86da83f6c9 Mon Sep 17 00:00:00 2001
+From: John Kacur <jkacur@redhat.com>
+Date: Tue, 23 May 2017 22:32:18 +0200
+Subject: [PATCH] rteval: add the /proc/cmdline to rteval report
+
+Bugzilla: bz1452788
+
+Creates a new class cmdlineInfo which is added to the report
+
+example of the output:
+
+ Cmdline:        BOOT_IMAGE=/vmlinuz-3.10.0-663.el7.x86_64
+root=/dev/mapper/rhel_dell--pem710--02-root ro crashkernel=auto
+rd.lvm.lv=rhel_dell-pem710-02/root rd.lvm.lv=rhel_dell-pem710-02/swap
+console=ttyS0,115200n81 isolcpus=3
+
+Signed-off-by: John Kacur <jkacur@redhat.com>
+
+cmdline
+
+Signed-off-by: John Kacur <jkacur@redhat.com>
+(cherry picked from commit 3e883c598c5588ebec3e9a6e1f8bd396e5d3ab94)
+Signed-off-by: John Kacur <jkacur@redhat.com>
+---
+ rteval/rteval_text.xsl     |  5 +++++
+ rteval/sysinfo/__init__.py |  5 ++++-
+ rteval/sysinfo/cmdline.py  | 28 ++++++++++++++++++++++++++++
+ 3 files changed, 37 insertions(+), 1 deletion(-)
+ create mode 100644 rteval/sysinfo/cmdline.py
+
+diff --git a/rteval/rteval_text.xsl b/rteval/rteval_text.xsl
+index e99c0162c75a..c40063e3dd19 100644
+--- a/rteval/rteval_text.xsl
++++ b/rteval/rteval_text.xsl
+@@ -136,6 +136,11 @@
+       <xsl:apply-templates select="loads/command_line"/>
+     </xsl:if>
+     <xsl:text>&#10;</xsl:text>
++
++    <xsl:text> Cmdline:        </xsl:text>
++    <xsl:value-of select="SystemInfo/cmdlineInfo/cmdline"/>
++    <xsl:text>&#10;</xsl:text>
++
+     <!-- Generate a summary report for all measurement profiles -->
+     <xsl:apply-templates select="Measurements/Profile"/>
+    <xsl:text>  ===================================================================&#10;</xsl:text>
+diff --git a/rteval/sysinfo/__init__.py b/rteval/sysinfo/__init__.py
+index 0de985bf86f1..f7bf823aa36d 100644
+--- a/rteval/sysinfo/__init__.py
++++ b/rteval/sysinfo/__init__.py
+@@ -32,9 +32,10 @@ from cputopology import CPUtopology
+ from memory import MemoryInfo
+ from osinfo import OSInfo
+ from network import NetworkInfo
++from cmdline import cmdlineInfo
+ import dmi
+ 
+-class SystemInfo(KernelInfo, SystemServices, dmi.DMIinfo, CPUtopology, MemoryInfo, OSInfo, NetworkInfo):
++class SystemInfo(KernelInfo, SystemServices, dmi.DMIinfo, CPUtopology, MemoryInfo, OSInfo, NetworkInfo, cmdlineInfo):
+     def __init__(self, config, logger=None):
+         self.__logger = logger
+         KernelInfo.__init__(self, logger=logger)
+@@ -42,6 +43,7 @@ class SystemInfo(KernelInfo, SystemServices, dmi.DMIinfo, CPUtopology, MemoryInf
+         dmi.DMIinfo.__init__(self, config, logger=logger)
+         CPUtopology.__init__(self)
+         OSInfo.__init__(self, logger=logger)
++        cmdlineInfo.__init__(self, logger=logger)
+ 
+         # Parse initial DMI decoding errors
+         dmi.ProcessWarnings()
+@@ -62,6 +64,7 @@ class SystemInfo(KernelInfo, SystemServices, dmi.DMIinfo, CPUtopology, MemoryInf
+         report_n.addChild(CPUtopology.MakeReport(self))
+         report_n.addChild(MemoryInfo.MakeReport(self))
+         report_n.addChild(dmi.DMIinfo.MakeReport(self))
++        report_n.addChild(cmdlineInfo.MakeReport(self))
+ 
+         return report_n
+ 
+diff --git a/rteval/sysinfo/cmdline.py b/rteval/sysinfo/cmdline.py
+new file mode 100644
+index 000000000000..12b3a5d9b7bd
+--- /dev/null
++++ b/rteval/sysinfo/cmdline.py
+@@ -0,0 +1,28 @@
++import sys, os, readline, libxml2
++from rteval.Log import Log
++
++class cmdlineInfo:
++    def __init__(self, logger = None):
++        self.__logger = logger
++
++    def __log(self, logtype, msg):
++        if self.__logger:
++            self.__logger.log(logtype, msg)
++
++    def read_cmdline(self):
++        cmdlineList = []
++        fp = open('/proc/cmdline', 'r')
++        line = fp.readline()
++        self.__log(Log.DEBUG, "/proc/mcdline\n")
++        fp.close()
++        return line
++
++    def MakeReport(self):
++        rep_n = libxml2.newNode("cmdlineInfo")
++        cmdline_n = libxml2.newNode("cmdline")
++        cmdlineStr = self.read_cmdline()
++        cmdline_n.addContent(cmdlineStr)
++        self.__log(Log.DEBUG, cmdlineStr)
++        rep_n.addChild(cmdline_n)
++
++        return rep_n
+-- 
+2.9.5
+

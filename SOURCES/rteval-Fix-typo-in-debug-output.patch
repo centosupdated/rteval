@@ -1,0 +1,28 @@
+From 934d621d89e67b36ab2d28d7b05787092f99abbf Mon Sep 17 00:00:00 2001
+From: John Kacur <jkacur@redhat.com>
+Date: Mon, 17 Dec 2018 17:40:49 +0100
+Subject: [PATCH] rteval: Fix typo in debug output
+
+Fix typo in debug output. Should say cmdline
+
+Signed-off-by: John Kacur <jkacur@redhat.com>
+---
+ rteval/sysinfo/cmdline.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/rteval/sysinfo/cmdline.py b/rteval/sysinfo/cmdline.py
+index 12b3a5d9b7bd..7e7566aa2d8e 100644
+--- a/rteval/sysinfo/cmdline.py
++++ b/rteval/sysinfo/cmdline.py
+@@ -13,7 +13,7 @@ class cmdlineInfo:
+         cmdlineList = []
+         fp = open('/proc/cmdline', 'r')
+         line = fp.readline()
+-        self.__log(Log.DEBUG, "/proc/mcdline\n")
++        self.__log(Log.DEBUG, "/proc/cmdline\n")
+         fp.close()
+         return line
+ 
+-- 
+2.19.2
+
