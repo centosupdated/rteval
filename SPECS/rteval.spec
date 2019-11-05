@@ -1,6 +1,6 @@
 Name:		rteval
 Version:	2.14
-Release:	21%{?dist}
+Release:	25%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -134,6 +134,23 @@ rm -rf $RPM_BUILD_ROOT
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
+* Mon Apr 02 2019 Clark Williams <williams@redhat.com> - 2.14.25
+- fix incorrect test logic in gating tests
+Resolves: rhbz#1682426
+
+* Mon Apr 02 2019 Clark Williams <williams@redhat.com> - 2.14.24
+- add rteval-loads dependency to gating
+- added second test (short_run) to gating
+Resolves: rhbz#1682426
+
+* Mon Apr 01 2019 Clark Williams <williams@redhat.com> - 2.14.23
+-  add missing gating.yaml
+Resolves: rhbz#1682426
+
+* Mon Apr 01 2019 Clark Williams <williams@redhat.com> - 2.14.22
+- checkin OSCI gating framework
+Resolves: rhbz#1682426
+
 * Mon Dec 17 2018 John Kacur <jkacur@redhat.com> - 2.14-21
 - Fix typo in debug output
 Resolves: rhbz#1659974
