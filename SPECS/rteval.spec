@@ -3,29 +3,32 @@
 
 Name:		rteval
 Version:	2.14
-Release:	12%{?dist}
+Release:	16%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
 License:	GPLv2
-URL:		http://git.kernel.org/?p=linux/kernel/git/clrkwllms/rteval.git
-Source0:	rteval-%{version}.tar.bz2
+URL:		https://kernel.org/pub/linux/utils/rteval/py2/rteval-2.14.tar.xz
+Source0:	rteval-%{version}.tar.xz
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 BuildRequires:	python
 Requires:	python
 Requires:	python-schedutils python-ethtool python-lxml
 Requires:	python-dmidecode >= 3.10
-Requires:	rt-tests >= 0.97
+Requires:	rt-tests >= 1.5
 Requires:	rteval-loads >= 1.4
 Requires:	rteval-common => %{version}-%{release}
 Requires:	sysstat
-Requires:	bzip2
-Requires:       kernel-headers
+Requires:	xz bzip2
+Requires:	kernel-headers
 Requires:	sos
 BuildArch:	noarch
-Obsoletes:	rteval <= 1.7
+Obsoletes:	rteval < 2.14-13
 Requires:	numactl
+Requires:	flex bison
+Requires:	elfutils elfutils-libelf-devel
+Requires:	openssl-devel
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -51,6 +54,9 @@ Patch7: rteval-Fix-typo-in-debug-output.patch
 Patch8: rteval-hackbench-raise-an-exception-if-hackbench-fails.patch
 Patch9: rteval-Check-whether-a-cpu-is-online.patch
 Patch10: rteval-Change-hackbench-to-use-systopology-to-calcul.patch
+Patch11: cyclictest-fix-start-options-to-correctly-invoke-thr.patch
+Patch12: rteval-cyclictest.py-Remove-n-for-cyclictest-options.patch
+Patch13: rteval-node-in-args-to-Popen-must-be-a-string.patch
 
 %description common
 Common files used by rteval, rteval-xmlrpc and rteval-parser
@@ -67,6 +73,9 @@ Common files used by rteval, rteval-xmlrpc and rteval-parser
 %patch8 -p1
 %patch9 -p1
 %patch10 -p1
+%patch11 -p1
+%patch12 -p1
+%patch13 -p1
 
 # version sanity check (make sure specfile and rteval.py match)
 cp rteval/version.py rtevalversion.py
@@ -116,6 +125,25 @@ rm -rf $RPM_BUILD_ROOT
 /usr/bin/rteval
 
 %changelog
+* Thu Dec 05 2019 John Kacur <jkacur@redhat.com> - 2.14-16
+- Pass node arg as string to Popen in hackbench
+Resolves: rhbz#1730034
+
+* Tue Dec 03 2019 John Kacur <jkacur@redhat.com> - 2.14-15
+- Add missing software requires needed by kcompile for compiling the kernel
+Resolves: rhbz#1730034
+
+* Tue Sep 03 2019 John Kacur <jkacur@redhat.com> - 2.14-14
+- Fix specfile to require >= rt-tests 1.5
+- Require xz instead of bzip2
+- Fix source url
+Resolves: rhbz#1746400
+
+* Thu Aug 22 2019 John Kacur <jkacur@redhat.com> - 2.14-13
+- Remove --numa and --smp from cyclictest.py to match changes in cyclictest
+- Similarly remove -n, since numa will be automated without requiring the flag
+Resolves: rhbz#1724770
+
 * Wed May 29 2019 John Kacur <jkacur@redhat.com> - 2.14-12
 - Change hackbench to use systopology to calculate online cpus
 - Fix systopology and misc.py to check whether cpu is online

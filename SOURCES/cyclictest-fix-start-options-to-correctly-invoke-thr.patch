@@ -1,0 +1,55 @@
+From 923e2ccf8938f306d0906cf65f7984fc34db6f8c Mon Sep 17 00:00:00 2001
+From: Clark Williams <williams@redhat.com>
+Date: Fri, 21 Jun 2019 16:32:51 -0500
+Subject: [PATCH 1/2] cyclictest: fix start options to correctly invoke
+ thread/affinity options
+
+Behavior change in cyclictest command line (removal of --numa/--smp) caused
+issue when running where only one cpu thread was started when rteval thought
+that a thread per online cpu was started. This caused a crash when the run
+was finished and the histogram data was being processed. Change the logic
+to not use --numa/--smp and when no cpulists specified just use '-t -a' to
+put a measurement thread on each cpu.
+
+Signed-off-by: Clark Williams <williams@redhat.com>
+
+Note, the patch seems to be correct, but --smp was not removed from
+cyclictest, just --numa was removed
+Signed-off-by: John Kacur <jkacur@redhat.com>
+---
+ rteval/modules/measurement/cyclictest.py | 12 ++----------
+ 1 file changed, 2 insertions(+), 10 deletions(-)
+
+diff --git a/rteval/modules/measurement/cyclictest.py b/rteval/modules/measurement/cyclictest.py
+index f6c6d1353fac..595331f012c8 100644
+--- a/rteval/modules/measurement/cyclictest.py
++++ b/rteval/modules/measurement/cyclictest.py
+@@ -224,15 +224,6 @@ class Cyclictest(rtevalModulePrototype):
+         self.__cyclicoutput = None
+         self.__breaktraceval = None
+ 
+-
+-    def __getmode(self):
+-        if self.__numanodes > 1:
+-            self._log(Log.DEBUG, "running in NUMA mode (%d nodes)" % self.__numanodes)
+-            return '--numa'
+-        self._log(Log.DEBUG, "running in SMP mode")
+-        return '--smp'
+-
+-
+     def __get_debugfs_mount(self):
+         ret = None
+         mounts = open('/proc/mounts')
+@@ -267,7 +258,8 @@ class Cyclictest(rtevalModulePrototype):
+             self.__cmd.append('-t%d' % self.__numcores)
+             self.__cmd.append('-a%s' % self.__cpulist)
+         else:
+-            self.__cmd.append(self.__getmode())
++            self.__cmd.append('-t')
++            self.__cmd.append('-a')
+ 
+         if self.__cfg.has_key('threads') and self.__cfg.threads:
+             self.__cmd.append("-t%d" % int(self.__cfg.threads))
+-- 
+2.20.1
+
