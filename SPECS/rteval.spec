@@ -1,29 +1,32 @@
 Name:		rteval
-Version:	2.14
-Release:	25%{?dist}
+Version:	3.0
+Release:	6%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
 License:	GPLv2
-URL:		http://git.kernel.org/?p=linux/kernel/git/clrkwllms/rteval.git
-Source0:	rteval-%{version}.tar.bz2
+URL:		https://www.kernel.org/pub/linux/utils/rteval/rteval-3.0.tar.xz
+Source0:	rteval-%{version}.tar.xz
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 BuildRequires:	python3-devel
 Requires:	platform-python
 Requires:	python3-schedutils python3-ethtool python3-lxml
 Requires:	python3-dmidecode >= 3.10
-Requires:	rt-tests >= 0.97
-Requires:	rteval-loads >= 1.4
+Requires:	rt-tests >= 1.5-11
+Requires:	rteval-loads >= 1.4-5
 Requires:	rteval-common => %{version}-%{release}
 Requires:	sysstat
-Requires:	bzip2
+Requires:	xz bzip2
 Requires:       kernel-headers
 Requires:	sos
 Requires:	tar
 BuildArch:	noarch
-Obsoletes:	rteval <= 1.7
+Obsoletes:	rteval <= 2.14
 Requires:	numactl
+Requires:	gcc flex bison bc
+Requires:	elfutils elfutils-libelf-devel
+Requires:	openssl-devel
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -34,31 +37,16 @@ is run to measure event response time. After the run time completes,
 a statistical analysis of the event response times is done and printed
 to the screen.
 
-
 %package common
 Summary: Common rteval files
 BuildArch: noarch
 
-Patch1: update-rt-tests-URL-in-docs-README.patch
-Patch2: rteval-Improve-error-handling-if-cyclictest-fails-to.patch
-Patch3: rteval-systopology.py-Remove-underscore-from-sysread.patch
-Patch4: rteval-Remove-rteval-sysinfo-systopology.py.patch
-Patch5: sysinfo-don-t-fail-if-we-don-t-know-the-init-system.patch
-Patch6: rteval-add-the-proc-cmdline-to-rteval-report.patch
-Patch7: rteval-hackbench.py-Do-not-sleep-if-hackbench-fails-.patch
-Patch8: rteval-cyclictest.py-Fix-spacing-problems.patch
-Patch9: rteval-cyclictest.py-Remove-n-for-cyclictest-options.patch
-Patch10: rteval-Explicitly-use-python3.patch
-Patch11: rteval-2to3-transformations.patch
-Patch12: rteval-setup.py-Open-byte-like-object.patch
-Patch13: python-setup.py-Comment-out-os.unlink.patch
-Patch14: rteval-Changes-for-python3-and-rt-tests-with-automat.patch
-Patch15: rteval-fix-rtevalclient-import.patch
-Patch16: rteval-remaining-time-fix.patch
-Patch17: rteval-remove-unnecssary-encode.patch
-Patch18: rtevalReport.py-Fix-time-format-in-report.patch
-Patch19: rteval-Disable-options-for-remote-xmlrpc-server.patch
-Patch20: rteval-Fix-typo-in-debug-output.patch
+# Patches
+Patch1: rteval-Check-whether-cpu-online-before-adding-to-list.patch
+Patch2: rteval-use-systopology-for-hackbench-online-cpus.patch
+Patch3: rteval-Don-t-assume-cpu0-cannot-be-offlined-test-it.patch
+Patch4: rteval-node-in-args-to-Popen-must-be-a-string.patch
+Patch5: rteval-hackbench-Fix-interating-through-nodes.patch
 
 %description common
 Common files used by rteval, rteval-xmlrpc and rteval-parser
@@ -70,21 +58,6 @@ Common files used by rteval, rteval-xmlrpc and rteval-parser
 %patch3 -p1
 %patch4 -p1
 %patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
-%patch9 -p1
-%patch10 -p1
-%patch11 -p1
-%patch12 -p1
-%patch13 -p1
-%patch14 -p1
-%patch15 -p1
-%patch16 -p1
-%patch17 -p1
-%patch18 -p1
-%patch19 -p1
-%patch20 -p1
 
 # version sanity check (make sure specfile and rteval.py match)
 #cp rteval/version.py rtevalversion.py
@@ -134,11 +107,48 @@ rm -rf $RPM_BUILD_ROOT
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
-* Mon Apr 02 2019 Clark Williams <williams@redhat.com> - 2.14.25
+* Tue Dec 10 2019 John Kacur <jkacur@redhat.com> - 3.0-6
+- Iterate over nodes and not sysTop
+- Explictly add a few more software requires for compiling the kernel
+Resolves: rhbz#1755603
+
+* Tue Dec 03 2019 John Kacur <jkacur@redhat.com> - 3.0-5
+- Explicitly add some software requires for compiling the kernel
+Resolves: rhbz#1766879
+
+* Mon Dec 02 2019 John Kacur <jkacur@redhat.com> - 3.0-4
+- In hackbench.py node in args to Popen must be a string
+Resolves: rhbz#1777048
+
+* Tue Nov 19 2019 John Kacur <jkacur@redhat.com> - 3.0-3
+- Don't assume cpu0 cannot be offlined, test for it
+- Drop patches that are no longer in the spec file
+Resolves: rhbz#1773792
+
+* Mon Nov 18 2019 John Kacur <jkacur@redhat.com> - 3.0-2
+- Check whether a cpu is online before adding to a list
+- Change hackbench to use the systopology interface for online cpus
+Resolves: rhbz#1715081
+
+* Fri Nov 15 2019 John Kacur <jkacur@redhat.com> - 3.0-1
+- Sync rt-tests and rteval-loads versions in the specfile
+- Upgrade to upstream rteval-3.0
+Resolves: rhbz#1748955
+
+* Fri Nov 08 2019 John Kacur <jkacur@redhat.com> - 2.14-27
+- Update kcompile sources to linux-5.1
+Resolves: rhbz#1770215
+
+* Fri Nov 08 2019 John Kacur <jkacur@redhat.com> - 2.14-26
+- Fix number of hackbench jobs wrt number of CPUs
+- Don't run on nodes with no CPUs available
+Resolves: rhbz#1770211
+
+* Tue Apr 02 2019 Clark Williams <williams@redhat.com> - 2.14.25
 - fix incorrect test logic in gating tests
 Resolves: rhbz#1682426
 
-* Mon Apr 02 2019 Clark Williams <williams@redhat.com> - 2.14.24
+* Tue Apr 02 2019 Clark Williams <williams@redhat.com> - 2.14.24
 - add rteval-loads dependency to gating
 - added second test (short_run) to gating
 Resolves: rhbz#1682426
