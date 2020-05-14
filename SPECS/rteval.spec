@@ -1,6 +1,6 @@
 Name:		rteval
 Version:	3.0
-Release:	6%{?dist}
+Release:	7%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -26,6 +26,7 @@ Obsoletes:	rteval <= 2.14
 Requires:	numactl
 Requires:	gcc flex bison bc
 Requires:	elfutils elfutils-libelf-devel
+Requires:	openssl
 Requires:	openssl-devel
 
 %description
@@ -107,6 +108,10 @@ rm -rf $RPM_BUILD_ROOT
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
+* Mon May 04 2020 John Kacur <jkacur@redhat.com> - 3.0-7
+- Make sure openssl is available so that rteval can compile the kernel
+Resolves: rhbz#1831272
+
 * Tue Dec 10 2019 John Kacur <jkacur@redhat.com> - 3.0-6
 - Iterate over nodes and not sysTop
 - Explictly add a few more software requires for compiling the kernel
