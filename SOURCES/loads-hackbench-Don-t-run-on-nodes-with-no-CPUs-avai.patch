@@ -1,0 +1,48 @@
+From 5f5ea3fdb1d92477f43b1b98fc9ae9098b6862b8 Mon Sep 17 00:00:00 2001
+From: Juri Lelli <juri.lelli@redhat.com>
+Date: Thu, 26 Mar 2020 23:56:04 -0400
+Subject: [PATCH 3/6] loads/hackbench: Don't run on nodes with no CPUs
+ available
+
+Don't run on nodes with no CPUs available
+
+When cpulist is specified it might happen that some of the available
+nodes don't have cpus on which hackbench can run.
+
+Filter them out.
+
+Signed-off-by: Juri Lelli <juri.lelli@redhat.com>
+Signed-off-by: John Kacur <jkacur@gmail.com>
+- backported to python2.7
+- had to take the int of the node object instead of working directly with the node
+---
+ rteval/modules/loads/hackbench.py | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/rteval/modules/loads/hackbench.py b/rteval/modules/loads/hackbench.py
+index a3b3d485628e..47d74cb36d9e 100644
+--- a/rteval/modules/loads/hackbench.py
++++ b/rteval/modules/loads/hackbench.py
+@@ -72,6 +72,10 @@ class Hackbench(CommandLineLoad):
+             if node_biggest > biggest:
+                 biggest = node_biggest
+ 
++        for node,cpus in self.cpus.items():
++            if not cpus:
++                self.nodes.remove(int(node))
++
+         # setup jobs based on the number of cores available per node
+         self.jobs = biggest * 3
+ 
+@@ -81,7 +85,7 @@ class Hackbench(CommandLineLoad):
+         if len(self.nodes) > 1:
+             self.__multinodes = True
+             self._log(Log.INFO, "running with multiple nodes (%d)" % len(self.nodes))
+-            if os.path.exists('/usr/bin/numactl'):
++            if os.path.exists('/usr/bin/numactl') and not self.cpulist:
+                 self.__usenumactl = True
+                 self._log(Log.INFO, "using numactl for thread affinity")
+ 
+-- 
+1.8.3.1
+

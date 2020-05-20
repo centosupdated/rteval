@@ -3,7 +3,7 @@
 
 Name:		rteval
 Version:	2.14
-Release:	14%{?dist}
+Release:	17%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -20,12 +20,15 @@ Requires:	rt-tests >= 1.5
 Requires:	rteval-loads >= 1.4
 Requires:	rteval-common => %{version}-%{release}
 Requires:	sysstat
-Requires:	xz
+Requires:	xz bzip2
 Requires:	kernel-headers
 Requires:	sos
 BuildArch:	noarch
 Obsoletes:	rteval < 2.14-13
 Requires:	numactl
+Requires:	flex bison
+Requires:	elfutils elfutils-libelf-devel
+Requires:	openssl-devel
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -53,6 +56,12 @@ Patch9: rteval-Check-whether-a-cpu-is-online.patch
 Patch10: rteval-Change-hackbench-to-use-systopology-to-calcul.patch
 Patch11: cyclictest-fix-start-options-to-correctly-invoke-thr.patch
 Patch12: rteval-cyclictest.py-Remove-n-for-cyclictest-options.patch
+Patch13: rteval-node-in-args-to-Popen-must-be-a-string.patch
+Patch14: loads-hackbench-Fix-number-of-jobs-calculation.patch
+Patch15: loads-hackbench-Don-t-run-on-nodes-with-no-CPUs-avai.patch
+Patch16: rteval-Fix-modules-thread-accounting.patch
+Patch17: loads-kcompile-Don-t-run-on-nodes-with-no-CPUs-avail.patch
+Patch18: loads-kcompile-Respect-cpulist-settings.patch
 
 %description common
 Common files used by rteval, rteval-xmlrpc and rteval-parser
@@ -71,6 +80,12 @@ Common files used by rteval, rteval-xmlrpc and rteval-parser
 %patch10 -p1
 %patch11 -p1
 %patch12 -p1
+%patch13 -p1
+%patch14 -p1
+%patch15 -p1
+%patch16 -p1
+%patch17 -p1
+%patch18 -p1
 
 # version sanity check (make sure specfile and rteval.py match)
 cp rteval/version.py rtevalversion.py
@@ -120,6 +135,18 @@ rm -rf $RPM_BUILD_ROOT
 /usr/bin/rteval
 
 %changelog
+* Fri Mar 27 2020 John Kacur <jkacur@redhat.com> - 2.14-17
+- Series of fixes backported from upstream to make cpulist work correctly
+Resolves: rhbz#1752512
+
+* Thu Dec 05 2019 John Kacur <jkacur@redhat.com> - 2.14-16
+- Pass node arg as string to Popen in hackbench
+Resolves: rhbz#1730034
+
+* Tue Dec 03 2019 John Kacur <jkacur@redhat.com> - 2.14-15
+- Add missing software requires needed by kcompile for compiling the kernel
+Resolves: rhbz#1730034
+
 * Tue Sep 03 2019 John Kacur <jkacur@redhat.com> - 2.14-14
 - Fix specfile to require >= rt-tests 1.5
 - Require xz instead of bzip2

@@ -1,0 +1,36 @@
+From 5d831e1526cf5a63965907537f020a15d95a53a9 Mon Sep 17 00:00:00 2001
+From: Juri Lelli <juri.lelli@redhat.com>
+Date: Fri, 27 Mar 2020 00:58:11 -0400
+Subject: [PATCH 4/6] rteval: Fix modules thread accounting
+
+Load modules might spawn multiple threads (e.g., kcompile spawing one
+thread for each node on a NUMA machine).
+
+Properly take this into account by relying on threading.enumerate()
+
+Signed-off-by: Juri Lelli <juri.lelli@redhat.com>
+Signed-off-by: John Kacur <jkacur@gmail.com>
+---
+ rteval/__init__.py | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/rteval/__init__.py b/rteval/__init__.py
+index a7e44d9c41f1..09d38e6cf90d 100644
+--- a/rteval/__init__.py
++++ b/rteval/__init__.py
+@@ -196,7 +196,11 @@ class RtEval(rtevalReport):
+ 
+             # Unleash the loads and measurement threads
+             report_interval = int(self.__rtevcfg.report_interval)
+-            nthreads = with_loads and self._loadmods.Unleash() or None
++            if with_loads:
++                self._loadmods.Unleash()
++                nthreads = len(threading.enumerate())
++            else:
++                nthreads = None
+             self.__logger.log(Log.INFO, "Waiting 30 seconds to let load modules settle down")
+             time.sleep(30)
+             measure_profile.Unleash()
+-- 
+1.8.3.1
+
