@@ -1,6 +1,6 @@
 Name:		rteval
 Version:	3.0
-Release:	11%{?dist}
+Release:	12%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -66,6 +66,7 @@ Patch20: rteval-rtevalReport.py-Some-style-changes-suggested-.patch
 Patch21: rteval-rtevalReport.py-Fix-non-existant-variable.patch
 Patch22: rteval-Add-the-stressng-load-module.patch
 Patch23: rteval-Rename-self.cmd-to-self.args-for-inheritance.patch
+Patch24: rteval-Use-linux-5.7-in-kcompile.patch
 
 %description common
 Common files used by rteval, rteval-xmlrpc and rteval-parser
@@ -95,6 +96,7 @@ Common files used by rteval, rteval-xmlrpc and rteval-parser
 %patch21 -p1
 %patch22 -p1
 %patch23 -p1
+%patch24 -p1
 
 # version sanity check (make sure specfile and rteval.py match)
 #cp rteval/version.py rtevalversion.py
@@ -144,6 +146,10 @@ rm -rf $RPM_BUILD_ROOT
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
+* Thu Jul 23 2020 John Kacur <jkacur@redhat.com> - 3.0.12
+- Use linux-5.7 in kcompile
+Resolves: rhbz#1859762
+
 * Thu Jun 25 2020 John Kacur <jkacur@redhat.com> - 3.0.11
 - Make sure "make" is available for the kcompile module
 Resolves: rhbz#1850924
