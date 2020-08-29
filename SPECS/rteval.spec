@@ -1,6 +1,6 @@
 Name:		rteval
 Version:	3.0
-Release:	12%{?dist}
+Release:	13%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -18,7 +18,7 @@ Requires:	rteval-loads >= 1.4-7
 Requires:	rteval-common => %{version}-%{release}
 Requires:	sysstat
 Requires:	xz bzip2
-Requires:       kernel-headers
+Requires:	kernel-headers
 Requires:	sos
 Requires:	tar
 BuildArch:	noarch
@@ -67,6 +67,7 @@ Patch21: rteval-rtevalReport.py-Fix-non-existant-variable.patch
 Patch22: rteval-Add-the-stressng-load-module.patch
 Patch23: rteval-Rename-self.cmd-to-self.args-for-inheritance.patch
 Patch24: rteval-Use-linux-5.7-in-kcompile.patch
+Patch25: rteval-Parse-cpuinfo-correctly-when-model-name-has-a-colon.patch
 
 %description common
 Common files used by rteval, rteval-xmlrpc and rteval-parser
@@ -97,6 +98,7 @@ Common files used by rteval, rteval-xmlrpc and rteval-parser
 %patch22 -p1
 %patch23 -p1
 %patch24 -p1
+%patch25 -p1
 
 # version sanity check (make sure specfile and rteval.py match)
 #cp rteval/version.py rtevalversion.py
@@ -146,6 +148,10 @@ rm -rf $RPM_BUILD_ROOT
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
+* Thu Aug 27 2020 John Kacur <jkacur@redhat.com> - 3.0.13
+- Parse cpuinfo correctly when the model name has a colon in it.
+Resolves: rhbz#1873120
+
 * Thu Jul 23 2020 John Kacur <jkacur@redhat.com> - 3.0.12
 - Use linux-5.7 in kcompile
 Resolves: rhbz#1859762
