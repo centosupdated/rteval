@@ -1,0 +1,31 @@
+From f3af4e32e281a31a4c3edd40526b6b5270632e57 Mon Sep 17 00:00:00 2001
+From: John Kacur <jkacur@redhat.com>
+Date: Fri, 24 Apr 2020 23:50:07 -0400
+Subject: [PATCH] rteval: Fix iterating through the nodes in the hackbench
+ module
+
+Fix iterating through the nodes in hackbench.
+When creating a dictionary of nodes, cpus - we need to iterate through
+the nodes and not through sysTop alone.
+
+Signed-off-by: John Kacur <jkacur@redhat.com>
+---
+ rteval/modules/loads/hackbench.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/rteval/modules/loads/hackbench.py b/rteval/modules/loads/hackbench.py
+index 47d74cb36d9e..1494bafa3bc6 100644
+--- a/rteval/modules/loads/hackbench.py
++++ b/rteval/modules/loads/hackbench.py
+@@ -61,7 +61,7 @@ class Hackbench(CommandLineLoad):
+         # get the cpus for each node
+         self.cpus = {}
+         biggest = 0
+-        for n in sysTop:
++        for n in sysTop.getnodes():
+             self.cpus[n] = sysTop.getcpus(int(n))
+             # if a cpulist was specified, only allow cpus in that list on the node
+             if self.cpulist:
+-- 
+2.21.1
+

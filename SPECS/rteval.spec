@@ -3,7 +3,7 @@
 
 Name:		rteval
 Version:	2.14
-Release:	16%{?dist}
+Release:	19%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -28,6 +28,7 @@ Obsoletes:	rteval < 2.14-13
 Requires:	numactl
 Requires:	flex bison
 Requires:	elfutils elfutils-libelf-devel
+Requires:	openssl
 Requires:	openssl-devel
 
 %description
@@ -57,6 +58,12 @@ Patch10: rteval-Change-hackbench-to-use-systopology-to-calcul.patch
 Patch11: cyclictest-fix-start-options-to-correctly-invoke-thr.patch
 Patch12: rteval-cyclictest.py-Remove-n-for-cyclictest-options.patch
 Patch13: rteval-node-in-args-to-Popen-must-be-a-string.patch
+Patch14: loads-hackbench-Fix-number-of-jobs-calculation.patch
+Patch15: loads-hackbench-Don-t-run-on-nodes-with-no-CPUs-avai.patch
+Patch16: rteval-Fix-modules-thread-accounting.patch
+Patch17: loads-kcompile-Don-t-run-on-nodes-with-no-CPUs-avail.patch
+Patch18: loads-kcompile-Respect-cpulist-settings.patch
+Patch19: rteval-Fix-iterating-through-the-nodes-in-the-hackbench.patch
 
 %description common
 Common files used by rteval, rteval-xmlrpc and rteval-parser
@@ -76,6 +83,12 @@ Common files used by rteval, rteval-xmlrpc and rteval-parser
 %patch11 -p1
 %patch12 -p1
 %patch13 -p1
+%patch14 -p1
+%patch15 -p1
+%patch16 -p1
+%patch17 -p1
+%patch18 -p1
+%patch19 -p1
 
 # version sanity check (make sure specfile and rteval.py match)
 cp rteval/version.py rtevalversion.py
@@ -125,6 +138,18 @@ rm -rf $RPM_BUILD_ROOT
 /usr/bin/rteval
 
 %changelog
+* Tue Apr 28 2020 John Kacur <jkacur@redhat.com> - 2.14-19
+- Make sure openssl is installed for compiling the kernel
+Resolves: rhbz#1826369
+
+* Mon Apr 27 2020 John Kacur <jkacur@redhat.com> - 2.14-18
+- Fix iterating through the nodes in hackbench
+Resolves: rhbz#1826369
+
+* Fri Mar 27 2020 John Kacur <jkacur@redhat.com> - 2.14-17
+- Series of fixes backported from upstream to make cpulist work correctly
+Resolves: rhbz#1752512
+
 * Thu Dec 05 2019 John Kacur <jkacur@redhat.com> - 2.14-16
 - Pass node arg as string to Popen in hackbench
 Resolves: rhbz#1730034

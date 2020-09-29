@@ -1,0 +1,38 @@
+From ce2c207ec6ea7397f558c1059bf44e1e03d5a52b Mon Sep 17 00:00:00 2001
+From: Juri Lelli <juri.lelli@redhat.com>
+Date: Thu, 26 Mar 2020 16:50:53 -0400
+Subject: [PATCH 2/6] loads/hackbench: Fix number of jobs calculation
+
+loads/hackbench: Fix number of jobs calculation
+
+Number of hackbench jobs are calculated w.r.t. the number of CPUs the
+load is allowed to run on. When restricting such CPU mask by specifying
+a cpulist and int to str check is however wrongly performed and this
+causes the calculation to return 0 (causing hackbench to fail to start)
+
+Fix it by performing a conversion to string before comparing against the
+cpulist
+
+Signed-off-by: Juri Lelli <juri.lelli@redhat.com
+Signed-off-by: John Kacur <jkacur@gmail.com>
+- backported to python2.7
+---
+ rteval/modules/loads/hackbench.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/rteval/modules/loads/hackbench.py b/rteval/modules/loads/hackbench.py
+index 3d6597d4230b..a3b3d485628e 100644
+--- a/rteval/modules/loads/hackbench.py
++++ b/rteval/modules/loads/hackbench.py
+@@ -65,7 +65,7 @@ class Hackbench(CommandLineLoad):
+             self.cpus[n] = sysTop.getcpus(int(n))
+             # if a cpulist was specified, only allow cpus in that list on the node
+             if self.cpulist:
+-                self.cpus[n] = [ c for c in self.cpus[n] if c in expand_cpulist(self.cpulist) ]
++                self.cpus[n] = [ c for c in self.cpus[n] if str(c) in expand_cpulist(self.cpulist) ]
+ 
+             # track largest number of cpus used on a node
+             node_biggest = len(sysTop.getcpus(int(n)))
+-- 
+1.8.3.1
+
