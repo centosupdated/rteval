@@ -1,6 +1,6 @@
 Name:		rteval
 Version:	3.0
-Release:	6%{?dist}
+Release:	13%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -14,18 +14,19 @@ Requires:	platform-python
 Requires:	python3-schedutils python3-ethtool python3-lxml
 Requires:	python3-dmidecode >= 3.10
 Requires:	rt-tests >= 1.5-11
-Requires:	rteval-loads >= 1.4-5
+Requires:	rteval-loads >= 1.4-7
 Requires:	rteval-common => %{version}-%{release}
 Requires:	sysstat
 Requires:	xz bzip2
-Requires:       kernel-headers
+Requires:	kernel-headers
 Requires:	sos
 Requires:	tar
 BuildArch:	noarch
 Obsoletes:	rteval <= 2.14
 Requires:	numactl
-Requires:	gcc flex bison bc
+Requires:	gcc flex bison bc make
 Requires:	elfutils elfutils-libelf-devel
+Requires:	openssl
 Requires:	openssl-devel
 
 %description
@@ -47,6 +48,26 @@ Patch2: rteval-use-systopology-for-hackbench-online-cpus.patch
 Patch3: rteval-Don-t-assume-cpu0-cannot-be-offlined-test-it.patch
 Patch4: rteval-node-in-args-to-Popen-must-be-a-string.patch
 Patch5: rteval-hackbench-Fix-interating-through-nodes.patch
+Patch6: Makefile-Remove-non-distutil-install-leftovers.patch
+Patch7: Makefile-Use-parentheses-around-print-args.patch
+Patch8: modules-Don-t-abort-if-a-workload-isn-t-running.patch
+Patch9: rteval-rteval-cmd-Some-style-changes-suggested-by-py.patch
+Patch10: rteval-rteval-Log.py-Some-style-changes-suggested-fr.patch
+Patch11: rteval-systopology.py-Some-style-changes-suggested-b.patch
+Patch12: rteval-rteval-__init__.py-A-few-style-changes-sugges.patch
+Patch13: rteval-modules-__init__.py-Some-style-changes-sugges.patch
+Patch14: rteval-hackbench.py-Some-Style-changes-suggested-by-.patch
+Patch15: rteval-kcompile.py-Some-style-changes-suggested-by-p.patch
+Patch16: rteval-sysstat-Some-style-changes-suggested-by-pylin.patch
+Patch17: rteval-Some-style-changes-to-rteval-modules-measurem.patch
+Patch18: rteval-cyclictest.py-Some-style-changes-suggested-by.patch
+Patch19: rteval-rtevalConfig.py-Some-style-changes-suggested-.patch
+Patch20: rteval-rtevalReport.py-Some-style-changes-suggested-.patch
+Patch21: rteval-rtevalReport.py-Fix-non-existant-variable.patch
+Patch22: rteval-Add-the-stressng-load-module.patch
+Patch23: rteval-Rename-self.cmd-to-self.args-for-inheritance.patch
+Patch24: rteval-Use-linux-5.7-in-kcompile.patch
+Patch25: rteval-Parse-cpuinfo-correctly-when-model-name-has-a-colon.patch
 
 %description common
 Common files used by rteval, rteval-xmlrpc and rteval-parser
@@ -58,6 +79,26 @@ Common files used by rteval, rteval-xmlrpc and rteval-parser
 %patch3 -p1
 %patch4 -p1
 %patch5 -p1
+%patch6 -p1
+%patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch10 -p1
+%patch11 -p1
+%patch12 -p1
+%patch13 -p1
+%patch14 -p1
+%patch15 -p1
+%patch16 -p1
+%patch17 -p1
+%patch18 -p1
+%patch19 -p1
+%patch20 -p1
+%patch21 -p1
+%patch22 -p1
+%patch23 -p1
+%patch24 -p1
+%patch25 -p1
 
 # version sanity check (make sure specfile and rteval.py match)
 #cp rteval/version.py rtevalversion.py
@@ -107,6 +148,34 @@ rm -rf $RPM_BUILD_ROOT
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
+* Thu Aug 27 2020 John Kacur <jkacur@redhat.com> - 3.0.13
+- Parse cpuinfo correctly when the model name has a colon in it.
+Resolves: rhbz#1873120
+
+* Thu Jul 23 2020 John Kacur <jkacur@redhat.com> - 3.0.12
+- Use linux-5.7 in kcompile
+Resolves: rhbz#1859762
+
+* Thu Jun 25 2020 John Kacur <jkacur@redhat.com> - 3.0.11
+- Make sure "make" is available for the kcompile module
+Resolves: rhbz#1850924
+
+* Wed Jun 24 2020 John Kacur <jkacur@redhat.com> - 3.0.10
+- Ensure that a recent rteval-loads with stress-ng is required
+Resolves: rhbz#1847233
+
+* Wed Jun 24 2020 John Kacur <jkacur@redhat.com> - 3.0.9
+- Ensure the stressng command line is displayed in the final report
+Resolves: rhbz#1850151
+
+* Mon Jun 15 2020 John Kacur <jkacur@redhat.com> - 3.0-8
+- Add the stress-ng load module
+Resolves: rhbz#1816360
+
+* Mon May 04 2020 John Kacur <jkacur@redhat.com> - 3.0-7
+- Make sure openssl is available so that rteval can compile the kernel
+Resolves: rhbz#1831272
+
 * Tue Dec 10 2019 John Kacur <jkacur@redhat.com> - 3.0-6
 - Iterate over nodes and not sysTop
 - Explictly add a few more software requires for compiling the kernel
