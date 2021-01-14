@@ -1,6 +1,6 @@
 Name:		rteval
 Version:	3.1
-Release:	1%{?dist}
+Release:	4%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -11,7 +11,8 @@ BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 BuildRequires:	python3-devel
 Requires:	platform-python
-Requires:	python3-schedutils python3-ethtool python3-lxml
+Requires:	python3-ethtool
+Requires:	python3-lxml
 Requires:	python3-dmidecode >= 3.10
 Requires:	rt-tests >= 1.5-11
 Requires:	rteval-loads >= 1.4-7
@@ -27,7 +28,11 @@ Requires:	gcc flex bison bc make
 Requires:	elfutils elfutils-libelf-devel
 Requires:	openssl
 Requires:	openssl-devel
-Obsoletes:	rteval-common <= 3.0
+Obsoletes:	rteval-common <= 3.1
+
+#Patches
+Patch1: rteval-Fix-incorrect-import-in-sysinfo-dir.patch
+Patch2: rteval-Remove-python-schedutils-requirement.patch
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -40,6 +45,8 @@ to the screen.
 
 %prep
 %setup -q
+%patch1 -p1
+%patch2 -p1
 
 %build
 %{__python3} setup.py build
@@ -77,6 +84,19 @@ rm -rf $RPM_BUILD_ROOT
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
+* Wed Jan 13 2021 John Kacur <jkacur@redhat.com> - 3.1-4
+- Remove python-schedutils requirement
+- Fix spec file to make Obsoletes rteval-common cover all necessary releases
+Resolves: rhbz#1869340
+ 
+* Wed Jan 13 2021 John Kacur <jkacur@redhat.com> - 3.1-3
+- Remove a stray line in the changelog
+Resolves: rhbz#1890555
+
+* Wed Jan 13 2021 John Kacur <jkacur@redhat.com> - 3.1-2
+- Fix incorrect import in rteval/sysinfo/__init__.py
+Resolves: rhbz#1890555
+
 * Mon Jan 11 2021 John Kacur <jkacur@redhat.com> - 3.1-1
 - Upgrade to rteval-3.1
 - Don't create a separate rteval-common package anymore
