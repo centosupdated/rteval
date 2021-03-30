@@ -1,24 +1,24 @@
 Name:		rteval
-Version:	3.0
-Release:	11%{?dist}
+Version:	3.1
+Release:	4%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
 License:	GPLv2
-URL:		https://www.kernel.org/pub/linux/utils/rteval/rteval-3.0.tar.xz
-Source0:	rteval-%{version}.tar.xz
+URL:		https://git.kernel.org/pub/scm/utils/rteval/rteval.git
+Source0:	https://www.kernel.org/pub/linux/utils/rteval/rteval-3.1.tar.xz
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 BuildRequires:	python3-devel
 Requires:	platform-python
-Requires:	python3-schedutils python3-ethtool python3-lxml
+Requires:	python3-ethtool
+Requires:	python3-lxml
 Requires:	python3-dmidecode >= 3.10
 Requires:	rt-tests >= 1.5-11
 Requires:	rteval-loads >= 1.4-7
-Requires:	rteval-common => %{version}-%{release}
 Requires:	sysstat
 Requires:	xz bzip2
-Requires:       kernel-headers
+Requires:	kernel-headers
 Requires:	sos
 Requires:	tar
 BuildArch:	noarch
@@ -28,6 +28,11 @@ Requires:	gcc flex bison bc make
 Requires:	elfutils elfutils-libelf-devel
 Requires:	openssl
 Requires:	openssl-devel
+Obsoletes:	rteval-common <= 3.1
+
+#Patches
+Patch1: rteval-Fix-incorrect-import-in-sysinfo-dir.patch
+Patch2: rteval-Remove-python-schedutils-requirement.patch
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -38,72 +43,10 @@ is run to measure event response time. After the run time completes,
 a statistical analysis of the event response times is done and printed
 to the screen.
 
-%package common
-Summary: Common rteval files
-BuildArch: noarch
-
-# Patches
-Patch1: rteval-Check-whether-cpu-online-before-adding-to-list.patch
-Patch2: rteval-use-systopology-for-hackbench-online-cpus.patch
-Patch3: rteval-Don-t-assume-cpu0-cannot-be-offlined-test-it.patch
-Patch4: rteval-node-in-args-to-Popen-must-be-a-string.patch
-Patch5: rteval-hackbench-Fix-interating-through-nodes.patch
-Patch6: Makefile-Remove-non-distutil-install-leftovers.patch
-Patch7: Makefile-Use-parentheses-around-print-args.patch
-Patch8: modules-Don-t-abort-if-a-workload-isn-t-running.patch
-Patch9: rteval-rteval-cmd-Some-style-changes-suggested-by-py.patch
-Patch10: rteval-rteval-Log.py-Some-style-changes-suggested-fr.patch
-Patch11: rteval-systopology.py-Some-style-changes-suggested-b.patch
-Patch12: rteval-rteval-__init__.py-A-few-style-changes-sugges.patch
-Patch13: rteval-modules-__init__.py-Some-style-changes-sugges.patch
-Patch14: rteval-hackbench.py-Some-Style-changes-suggested-by-.patch
-Patch15: rteval-kcompile.py-Some-style-changes-suggested-by-p.patch
-Patch16: rteval-sysstat-Some-style-changes-suggested-by-pylin.patch
-Patch17: rteval-Some-style-changes-to-rteval-modules-measurem.patch
-Patch18: rteval-cyclictest.py-Some-style-changes-suggested-by.patch
-Patch19: rteval-rtevalConfig.py-Some-style-changes-suggested-.patch
-Patch20: rteval-rtevalReport.py-Some-style-changes-suggested-.patch
-Patch21: rteval-rtevalReport.py-Fix-non-existant-variable.patch
-Patch22: rteval-Add-the-stressng-load-module.patch
-Patch23: rteval-Rename-self.cmd-to-self.args-for-inheritance.patch
-
-%description common
-Common files used by rteval, rteval-xmlrpc and rteval-parser
-
 %prep
 %setup -q
 %patch1 -p1
 %patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
-%patch9 -p1
-%patch10 -p1
-%patch11 -p1
-%patch12 -p1
-%patch13 -p1
-%patch14 -p1
-%patch15 -p1
-%patch16 -p1
-%patch17 -p1
-%patch18 -p1
-%patch19 -p1
-%patch20 -p1
-%patch21 -p1
-%patch22 -p1
-%patch23 -p1
-
-# version sanity check (make sure specfile and rteval.py match)
-#cp rteval/version.py rtevalversion.py
-#srcver=$(%{__python3} -c "from rtevalversion import RTEVAL_VERSION; print RTEVAL_VERSION")
-#rm -rf rtevalversion.py
-#if [ $srcver != %{version} ]; then
-#   printf "\n***\n*** rteval spec file version do not match the rteval/rteval.py version\n***\n\n"
-#   exit -1
-#fi
 
 %build
 %{__python3} setup.py build
@@ -114,8 +57,11 @@ Common files used by rteval, rteval-xmlrpc and rteval-parser
 %clean
 rm -rf $RPM_BUILD_ROOT
 
-%files common
-%doc COPYING
+%files
+%defattr(-,root,root,-)
+%{python3_sitelib}/*.egg-info
+
+%doc COPYING README doc/rteval.txt
 %dir %{_datadir}/%{name}
 %{python3_sitelib}/rteval/rtevalclient.py*
 %{python3_sitelib}/rteval/rtevalConfig.py*
@@ -124,12 +70,6 @@ rm -rf $RPM_BUILD_ROOT
 %{python3_sitelib}/rteval/Log.py*
 %{python3_sitelib}/rteval/misc.py*
 %{python3_sitelib}/rteval/systopology.py*
-
-%files
-%defattr(-,root,root,-)
-%{python3_sitelib}/*.egg-info
-
-%doc COPYING README doc/rteval.txt
 %{_mandir}/man8/rteval.8.gz
 %config(noreplace) %{_sysconfdir}/rteval.conf
 %{_datadir}/%{name}/rteval_*.xsl
@@ -144,15 +84,41 @@ rm -rf $RPM_BUILD_ROOT
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
-* Thu Jun 25 2020 John Kacur <jkacur@redhat.com> - 3.0.11
+* Wed Jan 13 2021 John Kacur <jkacur@redhat.com> - 3.1-4
+- Remove python-schedutils requirement
+- Fix spec file to make Obsoletes rteval-common cover all necessary releases
+Resolves: rhbz#1869340
+ 
+* Wed Jan 13 2021 John Kacur <jkacur@redhat.com> - 3.1-3
+- Remove a stray line in the changelog
+Resolves: rhbz#1890555
+
+* Wed Jan 13 2021 John Kacur <jkacur@redhat.com> - 3.1-2
+- Fix incorrect import in rteval/sysinfo/__init__.py
+Resolves: rhbz#1890555
+
+* Mon Jan 11 2021 John Kacur <jkacur@redhat.com> - 3.1-1
+- Upgrade to rteval-3.1
+- Don't create a separate rteval-common package anymore
+Resolves: rhbz#1890555
+
+* Thu Aug 27 2020 John Kacur <jkacur@redhat.com> - 3.0-13
+- Parse cpuinfo correctly when the model name has a colon in it.
+Resolves: rhbz#1873120
+
+* Thu Jul 23 2020 John Kacur <jkacur@redhat.com> - 3.0-12
+- Use linux-5.7 in kcompile
+Resolves: rhbz#1859762
+
+* Thu Jun 25 2020 John Kacur <jkacur@redhat.com> - 3.0-11
 - Make sure "make" is available for the kcompile module
 Resolves: rhbz#1850924
 
-* Wed Jun 24 2020 John Kacur <jkacur@redhat.com> - 3.0.10
+* Wed Jun 24 2020 John Kacur <jkacur@redhat.com> - 3.0-10
 - Ensure that a recent rteval-loads with stress-ng is required
 Resolves: rhbz#1847233
 
-* Wed Jun 24 2020 John Kacur <jkacur@redhat.com> - 3.0.9
+* Wed Jun 24 2020 John Kacur <jkacur@redhat.com> - 3.0-9
 - Ensure the stressng command line is displayed in the final report
 Resolves: rhbz#1850151
 
