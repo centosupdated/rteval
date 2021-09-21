@@ -1,6 +1,6 @@
 Name:		rteval
 Version:	3.1
-Release:	4%{?dist}
+Release:	5%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -33,6 +33,7 @@ Obsoletes:	rteval-common <= 3.1
 #Patches
 Patch1: rteval-Fix-incorrect-import-in-sysinfo-dir.patch
 Patch2: rteval-Remove-python-schedutils-requirement.patch
+Patch3: rteval-Restrict-measurement-threads-to-the-cpus-in-cpumask.patch
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -47,6 +48,7 @@ to the screen.
 %setup -q
 %patch1 -p1
 %patch2 -p1
+%patch3 -p1
 
 %build
 %{__python3} setup.py build
@@ -84,6 +86,10 @@ rm -rf $RPM_BUILD_ROOT
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
+* Fri Aug 20 2021 John Kacur <jkacur@redhat.com> - 3.1-5
+- Restrict measurement threads to cpus in cpumask
+Resolves: rhbz#1992732
+
 * Wed Jan 13 2021 John Kacur <jkacur@redhat.com> - 3.1-4
 - Remove python-schedutils requirement
 - Fix spec file to make Obsoletes rteval-common cover all necessary releases
