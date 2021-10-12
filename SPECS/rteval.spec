@@ -3,7 +3,7 @@
 
 Name:		rteval
 Version:	2.14
-Release:	19%{?dist}
+Release:	21%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -64,6 +64,7 @@ Patch16: rteval-Fix-modules-thread-accounting.patch
 Patch17: loads-kcompile-Don-t-run-on-nodes-with-no-CPUs-avail.patch
 Patch18: loads-kcompile-Respect-cpulist-settings.patch
 Patch19: rteval-Fix-iterating-through-the-nodes-in-the-hackbench.patch
+Patch20: rteval-Restrict-measurement-threads-to-the-cpus-in-cpumask.patch
 
 %description common
 Common files used by rteval, rteval-xmlrpc and rteval-parser
@@ -89,6 +90,7 @@ Common files used by rteval, rteval-xmlrpc and rteval-parser
 %patch17 -p1
 %patch18 -p1
 %patch19 -p1
+%patch20 -p1
 
 # version sanity check (make sure specfile and rteval.py match)
 cp rteval/version.py rtevalversion.py
@@ -138,6 +140,14 @@ rm -rf $RPM_BUILD_ROOT
 /usr/bin/rteval
 
 %changelog
+* Wed Aug 25 2021 John Kacur <jkacur@redhat.com> - 2.14-21
+- Respin patch to use python-schedutils for python2
+Resolves: rhbz#1993152
+
+* Tue Aug 24 2021 John Kacur <jkacur@redhat.com> - 2.14-20
+- Restrict measurement threads to cpus in cpumask
+Resolves: rhbz#1993152
+
 * Tue Apr 28 2020 John Kacur <jkacur@redhat.com> - 2.14-19
 - Make sure openssl is installed for compiling the kernel
 Resolves: rhbz#1826369

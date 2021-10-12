@@ -1,0 +1,43 @@
+From 0ef21919995dd253c3c3fa98679b975ed7af1902 Mon Sep 17 00:00:00 2001
+From: John Kacur <jkacur@redhat.com>
+Date: Thu, 15 Jul 2021 10:09:03 -0400
+Subject: [PATCH] rteval: Restrict measurement threads to the cpus in cpumask
+
+Only run measurement threads on cpus in the list from sched_getaffinity
+
+Signed-off-by: John Kacur <jkacur@redhat.com>
+---
+ rteval/modules/measurement/cyclictest.py | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/rteval/modules/measurement/cyclictest.py b/rteval/modules/measurement/cyclictest.py
+index 0aec0ed62cd7..94fe36d12aae 100644
+--- a/rteval/modules/measurement/cyclictest.py
++++ b/rteval/modules/measurement/cyclictest.py
+@@ -26,6 +26,7 @@
+ #
+ 
+ import os, sys, subprocess, signal, libxml2, shutil, tempfile, time
++import schedutils as sched
+ from rteval.Log import Log
+ from rteval.modules import rtevalModulePrototype
+ from rteval.misc import expand_cpulist, online_cpus, cpuinfo
+@@ -201,6 +202,15 @@ class Cyclictest(rtevalModulePrototype):
+         else:
+             self.__cpus = online_cpus()
+ 
++        # Get the cpuset from the environment
++        cpuset = sched.get_affinity(0)
++
++        # Convert the elements to strings
++        cpuset = [str(c) for c in cpuset]
++
++        # Only include cpus that are in the cpuset
++        self.__cpus = [c for c in self.__cpus if c in cpuset]
++
+         self.__numcores = len(self.__cpus)
+ 
+         info = cpuinfo()
+-- 
+2.31.1
+
