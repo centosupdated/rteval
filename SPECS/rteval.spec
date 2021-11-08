@@ -1,6 +1,6 @@
 Name:		rteval
 Version:	3.2
-Release:	2%{?dist}
+Release:	3%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -32,6 +32,11 @@ Obsoletes:	rteval-common <= 3.1
 
 #Patches
 Patch1: rteval-Restrict-measurement-threads-to-the-cpus-in-cpumask.patch
+Patch2: rteval-hackbench.py-Enable-running-on-a-system-with-low-mem.patch
+Patch3: rteval-Remove-mult-from-hackbench.py.patch
+Patch4: rteval-Remove-self.__err_sleep.patch
+Patch5: rteval-Add-idea-of-exclusive-load-module-and-make-st.patch
+Patch6: rteval-Make-donotrun-work-correctly-in-load-modules.patch
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -45,6 +50,11 @@ to the screen.
 %prep
 %setup -q
 %patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
+%patch6 -p1
 
 %build
 %{__python3} setup.py build
@@ -82,6 +92,13 @@ rm -rf $RPM_BUILD_ROOT
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
+* Thu Nov 04 2021 John Kacur <jkacur@redhat.com> - 3.2-3
+- allow hackbench to run with warning on low mem
+- clean-ups to hackbench.py
+- make donotrun work correctly in load modules
+- Add the idea of an exclusive load module and make stress-ng one
+Resolves: rhbz#1872776
+
 * Thu Jul 15 2021 John Kacur <jkacur@redhat.com> - 3.2-2
 - Restrict measurement threads to cpus in cpumask
 Resolves: rhbz#1942261
