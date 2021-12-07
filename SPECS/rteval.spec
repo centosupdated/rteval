@@ -1,6 +1,6 @@
 Name:		rteval
 Version:	3.2
-Release:	7%{?dist}
+Release:	8%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -30,6 +30,11 @@ BuildArch:	noarch
 #Patches
 Patch1: rteval-Restrict-measurement-threads-to-the-cpus-in-cpumask.patch
 Patch2: rteval-Update-to-using-the-linux-5.13.2-kernel.patch
+Patch3: rteval-hackbench.py-Enable-running-on-a-system-with-low-mem.patch
+Patch4: rteval-Remove-mult-from-hackbench.py.patch
+Patch5: rteval-Remove-self.__err_sleep.patch
+Patch6: rteval-Make-donotrun-work-correctly-in-load-modules.patch
+Patch7: rteval-Add-idea-of-exclusive-load-module-and-make-st.patch
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -44,6 +49,11 @@ to the screen.
 %setup -q
 %patch1 -p1
 %patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
+%patch6 -p1
+%patch7 -p1
 
 %build
 %{__python3} setup.py build
@@ -70,6 +80,13 @@ rm -rf $RPM_BUILD_ROOT
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
+* Thu Nov 04 2021 John Kacur <jkacur@redhat.com> - 3.2-8
+- allow hackbench to run with warning on low mem
+- clean-ups to hackbench.py
+- make donotrun work correctly in load modules
+- Add the idea of an exclusive load module and make stress-ng one
+Resolves: rhbz#2007022
+
 * Tue Aug 10 2021 John Kacur <jkacur@redhat.com> - 3.2-7
 - Add perl, gcc-c++ and a few other utilities for kernel compilation
 - Reorganize the Requires a little for clarity
