@@ -1,6 +1,6 @@
 Name:		rteval
 Version:	3.3
-Release:	5%{?dist}
+Release:	6%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -36,6 +36,7 @@ Patch1: rteval-Fix-test-misses-threshold-assignment.patch
 Patch2: rteval-Fix-Popen-for-python3.6-where-text-True-is-no.patch
 Patch3: rteval-Increase-default-buckets-from-2000-to-3500.patch
 Patch4: rteval-Don-t-restrict-measurement-threads-to-inherit.patch
+Patch5: rteval-If-the-user-doesn-t-specify-a-cpumask-use-the.patch
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -52,6 +53,7 @@ to the screen.
 %patch2 -p1
 %patch3 -p1
 %patch4 -p1
+%patch5 -p1
 
 %build
 %{__python3} setup.py build
@@ -89,7 +91,11 @@ rm -rf $RPM_BUILD_ROOT
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
-* Mon Feb 07 2022 John Kacur <jkacur@redhat.com> - 3.3-2
+* Tue Feb 15 2022 John Kacur <jkacur@redhat.com> - 3.3-6
+- Use inherited cpumask if user doesn't specify a cpumask
+Resolves: rhbz#2012284
+
+* Mon Feb 07 2022 John Kacur <jkacur@redhat.com> - 3.3-5
 - Don't restrict threads to cpumask in environment if user specifies cpumask
 Resolves: rhbz#2012284
 
