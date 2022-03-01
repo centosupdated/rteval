@@ -1,6 +1,6 @@
 Name:		rteval
-Version:	3.2
-Release:	8%{?dist}
+Version:	3.3
+Release:	3%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -25,16 +25,14 @@ Requires:	elfutils elfutils-libelf-devel
 Requires:	openssl openssl-devel
 Requires:	stress-ng
 Requires:	perl-interpreter, perl-devel, perl-generators
+Requires:	libmpc, libmpc-devel
 BuildArch:	noarch
 
 #Patches
-Patch1: rteval-Restrict-measurement-threads-to-the-cpus-in-cpumask.patch
-Patch2: rteval-Update-to-using-the-linux-5.13.2-kernel.patch
-Patch3: rteval-hackbench.py-Enable-running-on-a-system-with-low-mem.patch
-Patch4: rteval-Remove-mult-from-hackbench.py.patch
-Patch5: rteval-Remove-self.__err_sleep.patch
-Patch6: rteval-Make-donotrun-work-correctly-in-load-modules.patch
-Patch7: rteval-Add-idea-of-exclusive-load-module-and-make-st.patch
+Patch1: rteval-Fix-test-misses-threshold-assignment.patch
+Patch2: rteval-Increase-default-buckets-from-2000-to-3500.patch
+Patch3: rteval-Don-t-restrict-measurement-threads-to-inherit.patch
+Patch4: rteval-If-the-user-doesn-t-specify-a-cpumask-use-the.patch
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -51,9 +49,6 @@ to the screen.
 %patch2 -p1
 %patch3 -p1
 %patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
 
 %build
 %{__python3} setup.py build
@@ -80,6 +75,33 @@ rm -rf $RPM_BUILD_ROOT
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
+* Tue Feb 15 2022 John Kacur <jkacur@redhat.com> - 3.3-3
+- Use inherited cpumask if user doesn't specify a cpumask
+Resolves: rhbz#1983783
+
+* Mon Feb 07 2022 John Kacur <jkacur@redhat.com> - 3.3-2
+- Don't restrict threads to cpumask in environment if user specifies cpumask
+Resolves: rhbz#1983783
+
+* Wed Jan 26 2022 John Kacur <jkacur@redhat.com> - 3.3-1
+- Rebase to upstream rteval-3.3
+- Fix case where the threshold assignment is not properly parsed
+- Increase the default number of buckets from 2000 to 3500
+Resolves: rhbz#2012294
+
+* Fri Jan 14 2022 John Kacur <jkacur@redhat.com> - 3.2-10
+- Fix test missing threshold assignment
+Resolves: rhbz#1995195
+
+* Wed Jan 12 2022 John Kacur <jkacur@redhat.com> - 3.2-9
+- Do not pass obsolete notrace option to cyclictest
+- Parse maximum latency even if outside configured buckets
+- Sort the list of cpus
+- Skip statistics generation if max latency outside of configured buckets
+- Add --cyclictest-threshold=USEC feature
+- Add libmpc and libmpc-devel to the Requires
+Resolves: rhbz#1995195
+
 * Thu Nov 04 2021 John Kacur <jkacur@redhat.com> - 3.2-8
 - allow hackbench to run with warning on low mem
 - clean-ups to hackbench.py
