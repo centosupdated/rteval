@@ -1,6 +1,6 @@
 Name:		rteval
 Version:	3.3
-Release:	3%{?dist}
+Release:	4%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -33,6 +33,8 @@ Patch1: rteval-Fix-test-misses-threshold-assignment.patch
 Patch2: rteval-Increase-default-buckets-from-2000-to-3500.patch
 Patch3: rteval-Don-t-restrict-measurement-threads-to-inherit.patch
 Patch4: rteval-If-the-user-doesn-t-specify-a-cpumask-use-the.patch
+Patch5: rteval-Fix-Popen-for-python3.6-where-text-True-is-no.patch
+Patch6: rteval-Fix-allmodconfig-build-on-machines-that-don-t.patch
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -49,6 +51,8 @@ to the screen.
 %patch2 -p1
 %patch3 -p1
 %patch4 -p1
+%patch5 -p1
+%patch6 -p1
 
 %build
 %{__python3} setup.py build
@@ -75,6 +79,11 @@ rm -rf $RPM_BUILD_ROOT
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
+* Thu Mar 10 2022 John Kacur <jkacur@redhat.com> - 3.3-4
+- Fix Popen for python3.6
+- Fix allmodconfig when SHA1 signing of modules is not available
+Resolves: rhbz#2062457
+
 * Tue Feb 15 2022 John Kacur <jkacur@redhat.com> - 3.3-3
 - Use inherited cpumask if user doesn't specify a cpumask
 Resolves: rhbz#1983783
