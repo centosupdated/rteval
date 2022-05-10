@@ -1,6 +1,6 @@
 Name:		rteval
-Version:	3.2
-Release:	2%{?dist}
+Version:	3.3
+Release:	6%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -15,23 +15,28 @@ Requires:	python3-ethtool
 Requires:	python3-lxml
 Requires:	python3-dmidecode >= 3.10
 Requires:	rt-tests >= 1.5-11
-Requires:	rteval-loads >= 1.4-7
+Requires:	rteval-loads >= 1.5-1
 Requires:	sysstat
-Requires:	xz bzip2
+Requires:	xz bzip2 tar gzip m4 make gawk
 Requires:	kernel-headers
 Requires:	sos
-Requires:	tar
 BuildArch:	noarch
 Obsoletes:	rteval <= 2.14
 Requires:	numactl
-Requires:	gcc flex bison bc make
+Requires:	gcc binutils gcc-c++ flex bison bc make
 Requires:	elfutils elfutils-libelf-devel
-Requires:	openssl
-Requires:	openssl-devel
+Requires:	openssl openssl-devel
+Requires:	stress-ng
+Requires:	perl-interpreter perl-devel perl-generators
+Requires:	libmpc libmpc-devel
 Obsoletes:	rteval-common <= 3.1
 
 #Patches
-Patch1: rteval-Restrict-measurement-threads-to-the-cpus-in-cpumask.patch
+Patch1: rteval-Fix-test-misses-threshold-assignment.patch
+Patch2: rteval-Fix-Popen-for-python3.6-where-text-True-is-no.patch
+Patch3: rteval-Increase-default-buckets-from-2000-to-3500.patch
+Patch4: rteval-Don-t-restrict-measurement-threads-to-inherit.patch
+Patch5: rteval-If-the-user-doesn-t-specify-a-cpumask-use-the.patch
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -45,6 +50,10 @@ to the screen.
 %prep
 %setup -q
 %patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
 
 %build
 %{__python3} setup.py build
@@ -82,6 +91,46 @@ rm -rf $RPM_BUILD_ROOT
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
+* Tue Feb 15 2022 John Kacur <jkacur@redhat.com> - 3.3-6
+- Use inherited cpumask if user doesn't specify a cpumask
+Resolves: rhbz#2012284
+
+* Mon Feb 07 2022 John Kacur <jkacur@redhat.com> - 3.3-5
+- Don't restrict threads to cpumask in environment if user specifies cpumask
+Resolves: rhbz#2012284
+
+* Thu Jan 27 2022 John Kacur <jkacur@redhat.com> - 3.3-4
+- Increase the default number of buckets from 2000 to 3500
+Resolves: rhbz#2046321
+
+* Tue Jan 18 2022 John Kacur <jkacur@redhat.com> - 3.3-3
+- Fix Popen use of text=True not available in python3.6
+Resolves: rhbz#2041584
+
+* Fri Jan 14 2022 John Kacur <jkacur@redhat.com> - 3.3-2
+- Fix test missing threshold assignment
+Resolves: rhbz#2012285
+
+* Thu Jan 13 2022 John Kacur <jkacur@redhat.com> - 3.3-1
+- Rebase to upstream rteval-3.3
+Resolves: rhbz#2012291
+
+* Wed Jan 12 2022 John Kacur <jkacur@redhat.com> - 3.2-4
+- Do not pass obsolete notrace option to cyclictest
+- Parse maximum latency even if outside configured buckets
+- Sort the list of cpus
+- Skip statistics generation if max latency outside of configured buckets
+- Add --cyclictest-threshold=USEC feature
+- Add libmpc and libmpc-devel to the Requires
+Resolves: rhbz#2012285
+
+* Thu Nov 04 2021 John Kacur <jkacur@redhat.com> - 3.2-3
+- allow hackbench to run with warning on low mem
+- clean-ups to hackbench.py
+- make donotrun work correctly in load modules
+- Add the idea of an exclusive load module and make stress-ng one
+Resolves: rhbz#1872776
+
 * Thu Jul 15 2021 John Kacur <jkacur@redhat.com> - 3.2-2
 - Restrict measurement threads to cpus in cpumask
 Resolves: rhbz#1942261
