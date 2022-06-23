@@ -1,6 +1,6 @@
 Name:		rteval
 Version:	3.3
-Release:	6%{?dist}
+Release:	9%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -15,7 +15,7 @@ Requires:	python3-ethtool
 Requires:	python3-lxml
 Requires:	python3-dmidecode >= 3.10
 Requires:	rt-tests >= 1.5-11
-Requires:	rteval-loads >= 1.5-1
+Requires:	rteval-loads >= 1.6-2
 Requires:	sysstat
 Requires:	xz bzip2 tar gzip m4 make gawk
 Requires:	kernel-headers
@@ -37,6 +37,11 @@ Patch2: rteval-Fix-Popen-for-python3.6-where-text-True-is-no.patch
 Patch3: rteval-Increase-default-buckets-from-2000-to-3500.patch
 Patch4: rteval-Don-t-restrict-measurement-threads-to-inherit.patch
 Patch5: rteval-If-the-user-doesn-t-specify-a-cpumask-use-the.patch
+Patch6: rteval-Fix-allmodconfig-build-on-machines-that-don-t.patch
+Patch7: rteval-kcompile-Use-systopology-to-get-a-list-of-cpu.patch
+Patch8: rteval-kcompile-Fix-source-tarball-argument-handling.patch
+Patch9: rteval-kcompile-Fix-regular-expression-to-match-kern.patch
+Patch10: rteval-Change-the-default-kernel-to-compile.patch
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -54,6 +59,11 @@ to the screen.
 %patch3 -p1
 %patch4 -p1
 %patch5 -p1
+%patch6 -p1
+%patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch10 -p1
 
 %build
 %{__python3} setup.py build
@@ -91,6 +101,18 @@ rm -rf $RPM_BUILD_ROOT
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
+* Wed Jun 22 2022 John Kacur <jkacur@redhat.com> - 3.3-9
+- Add upstream kcompile patches
+Resolves: rhbz#2093478
+
+* Tue Jun 07 2022 John Kacur <jkacur@redhat.com> - 3.3-8
+- Updates the Requires for rteval-loads with the correct kernel version
+Resolves: rhbz#2093478
+
+* Tue Jun 07 2022 John Kacur <jkacur@redhat.com> - 3.3-7
+- Change the default kernel to compile to linux-5.18.1
+Resolves: rhbz#2093478
+
 * Tue Feb 15 2022 John Kacur <jkacur@redhat.com> - 3.3-6
 - Use inherited cpumask if user doesn't specify a cpumask
 Resolves: rhbz#2012284
