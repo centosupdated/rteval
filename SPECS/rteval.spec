@@ -1,6 +1,6 @@
 Name:		rteval
-Version:	3.3
-Release:	4%{?dist}
+Version:	3.4
+Release:	1%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -14,7 +14,7 @@ Requires:	python3-ethtool
 Requires:	python3-lxml
 Requires:	python3-dmidecode >= 3.10
 Requires:	realtime-tests >= 2.1-1
-Requires:	rteval-loads >= 1.4-14
+Requires:	rteval-loads >= 1.6-1
 Requires:	sysstat
 Requires:	xz bzip2 tar gzip m4 make gawk
 Requires:	kernel-headers
@@ -29,12 +29,6 @@ Requires:	libmpc, libmpc-devel
 BuildArch:	noarch
 
 #Patches
-Patch1: rteval-Fix-test-misses-threshold-assignment.patch
-Patch2: rteval-Increase-default-buckets-from-2000-to-3500.patch
-Patch3: rteval-Don-t-restrict-measurement-threads-to-inherit.patch
-Patch4: rteval-If-the-user-doesn-t-specify-a-cpumask-use-the.patch
-Patch5: rteval-Fix-Popen-for-python3.6-where-text-True-is-no.patch
-Patch6: rteval-Fix-allmodconfig-build-on-machines-that-don-t.patch
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -47,21 +41,12 @@ to the screen.
 
 %prep
 %setup -q
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
 
 %build
 %{__python3} setup.py build
 
 %install
 %{__python3} setup.py install --root=$RPM_BUILD_ROOT
-
-%clean
-rm -rf $RPM_BUILD_ROOT
 
 %files
 %defattr(-,root,root,-)
@@ -76,13 +61,27 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/%{name}/rteval_*.xsl
 %{_bindir}/rteval
 
-%{python3_sitelib}/rteval/__pycache__/*
-
 %changelog
-* Thu Mar 10 2022 John Kacur <jkacur@redhat.com> - 3.3-4
+* Tue Jun 28 2022 John Kacur <jkacur@redhat.com> - 3.4-1
+- Rebase to rteval-3.4 upstream
+Resolves: rhbz#2069358
+
+* Wed Jun 22 2022 John Kacur <jkacur@redhat.com> - 3.3-7
+- Add upstream kcompile patches
+Resolves: rhbz#2093480
+
+* Tue Jun 07 2022 John Kacur <jkacur@redhat.com> - 3.3-6
+- Updates the Requires for rteval-loads with the correct kernel version
+Resolves: rhbz#2093480
+
+* Tue Jun 07 2022 John Kacur <jkacur@redhat.com> - 3.3-5
+- Change the default kernel to compile to linux-5.18.1
+Resolves: rhbz#2093480
+
+* Thu Apr 14 2022 John Kacur <jkacur@redhat.com> - 3.3-4
 - Fix Popen for python3.6
 - Fix allmodconfig when SHA1 signing of modules is not available
-Resolves: rhbz#2062457
+Resolves: rhbz#2062829
 
 * Tue Feb 15 2022 John Kacur <jkacur@redhat.com> - 3.3-3
 - Use inherited cpumask if user doesn't specify a cpumask
