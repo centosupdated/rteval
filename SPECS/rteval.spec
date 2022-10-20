@@ -1,6 +1,6 @@
 Name:		rteval
 Version:	3.5
-Release:	1%{?dist}
+Release:	2%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -11,8 +11,8 @@ BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 BuildRequires:	python3-devel
 Requires:	platform-python
-Requires:	python3-ethtool
 Requires:	python3-lxml
+Requires:	python3-libxml2
 Requires:	python3-dmidecode >= 3.10
 Requires:	python3-requests
 Requires:	rt-tests >= 1.5-11
@@ -33,6 +33,7 @@ Requires:	libmpc libmpc-devel
 Obsoletes:	rteval-common <= 3.1
 
 #Patches
+Patch1: rteval-Replace-python-ethtool-with-inline-code.patch
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -45,6 +46,7 @@ to the screen.
 
 %prep
 %setup -q
+%patch1 -p1
 
 %build
 %{__python3} setup.py build
@@ -78,6 +80,11 @@ to the screen.
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
+* Mon Oct 17 2022 John Kacur <jkacur@redhat.com> - 3.5-2
+- Remove dependency on python-ethtool by using inline code
+- Add Requires of python-libxml2
+Resolves: rhbz#2131377
+
 * Fri Sep 23 2022 John Kacur <jkacur@redhat.com> - 3.5-1
 - Rebase to rteval-3.5 upstream
 Resolves: rhbz#2119172
