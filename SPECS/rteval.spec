@@ -1,6 +1,6 @@
 Name:		rteval
-Version:	3.3
-Release:	6%{?dist}
+Version:	3.4
+Release:	2%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -15,7 +15,7 @@ Requires:	python3-ethtool
 Requires:	python3-lxml
 Requires:	python3-dmidecode >= 3.10
 Requires:	rt-tests >= 1.5-11
-Requires:	rteval-loads >= 1.5-1
+Requires:	rteval-loads >= 1.6-2
 Requires:	sysstat
 Requires:	xz bzip2 tar gzip m4 make gawk
 Requires:	kernel-headers
@@ -32,11 +32,6 @@ Requires:	libmpc libmpc-devel
 Obsoletes:	rteval-common <= 3.1
 
 #Patches
-Patch1: rteval-Fix-test-misses-threshold-assignment.patch
-Patch2: rteval-Fix-Popen-for-python3.6-where-text-True-is-no.patch
-Patch3: rteval-Increase-default-buckets-from-2000-to-3500.patch
-Patch4: rteval-Don-t-restrict-measurement-threads-to-inherit.patch
-Patch5: rteval-If-the-user-doesn-t-specify-a-cpumask-use-the.patch
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -49,20 +44,12 @@ to the screen.
 
 %prep
 %setup -q
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
 
 %build
 %{__python3} setup.py build
 
 %install
 %{__python3} setup.py install --root=$RPM_BUILD_ROOT
-
-%clean
-rm -rf $RPM_BUILD_ROOT
 
 %files
 %defattr(-,root,root,-)
@@ -91,6 +78,26 @@ rm -rf $RPM_BUILD_ROOT
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
+* Tue Jun 28 2022 John Kacur <jkacur@redhat.com> - 3.4-2
+- Add back __pycache__ to the rhel-8.7 spec file
+Resolves: rhbz#2069354
+
+* Tue Jun 28 2022 John Kacur <jkacur@redhat.com> - 3.4-1
+- Rebase to rteval-3.4 upstream
+Resolves: rhbz#2069354
+
+* Wed Jun 22 2022 John Kacur <jkacur@redhat.com> - 3.3-9
+- Add upstream kcompile patches
+Resolves: rhbz#2093478
+
+* Tue Jun 07 2022 John Kacur <jkacur@redhat.com> - 3.3-8
+- Updates the Requires for rteval-loads with the correct kernel version
+Resolves: rhbz#2093478
+
+* Tue Jun 07 2022 John Kacur <jkacur@redhat.com> - 3.3-7
+- Change the default kernel to compile to linux-5.18.1
+Resolves: rhbz#2093478
+
 * Tue Feb 15 2022 John Kacur <jkacur@redhat.com> - 3.3-6
 - Use inherited cpumask if user doesn't specify a cpumask
 Resolves: rhbz#2012284
