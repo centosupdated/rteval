@@ -1,6 +1,6 @@
 Name:		rteval
 Version:	3.5
-Release:	2%{?dist}
+Release:	3%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -34,6 +34,8 @@ Obsoletes:	rteval-common <= 3.1
 
 #Patches
 Patch1: rteval-Replace-python-ethtool-with-inline-code.patch
+Patch2: Fix-DMI-WARNING-when-not-running-as-root.patch
+Patch3: rteval-Don-t-attempt-to-get-DMIinfo-if-there-are-dmi.patch
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -47,6 +49,8 @@ to the screen.
 %prep
 %setup -q
 %patch1 -p1
+%patch2 -p1
+%patch3 -p1
 
 %build
 %{__python3} setup.py build
@@ -80,6 +84,11 @@ to the screen.
 %{python3_sitelib}/rteval/__pycache__/*
 
 %changelog
+* Thu Oct 27 2022 John Kacur <jkacur@redhat.com> - 3.5-3
+- Fix "DMI WARNING" when not running as root
+- Don't attempt to get DMI info if dmidecode returns warnings
+Resolves: rhbz#2136926
+
 * Mon Oct 17 2022 John Kacur <jkacur@redhat.com> - 3.5-2
 - Remove dependency on python-ethtool by using inline code
 - Add Requires of python-libxml2
