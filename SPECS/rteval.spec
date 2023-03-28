@@ -1,6 +1,6 @@
 Name:		rteval
-Version:	3.4
-Release:	1%{?dist}
+Version:	3.5
+Release:	7%{?dist}
 Summary:	Utility to evaluate system suitability for RT Linux
 
 Group:		Development/Tools
@@ -10,11 +10,12 @@ Source0:	https://www.kernel.org/pub/linux/utils/%{name}/%{name}-%{version}.tar.x
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 BuildRequires:	python3-devel
-Requires:	python3-ethtool
 Requires:	python3-lxml
+Requires:	python3-libxml2
 Requires:	python3-dmidecode >= 3.10
-Requires:	realtime-tests >= 2.1-1
-Requires:	rteval-loads >= 1.6-1
+Requires:	python3-requests
+Requires:	realtime-tests >= 2.5-1
+Requires:	rteval-loads >= 1.6-2
 Requires:	sysstat
 Requires:	xz bzip2 tar gzip m4 make gawk
 Requires:	kernel-headers
@@ -26,9 +27,15 @@ Requires:	openssl openssl-devel
 Requires:	stress-ng
 Requires:	perl-interpreter, perl-devel, perl-generators
 Requires:	libmpc, libmpc-devel
+Requires:	dwarves
 BuildArch:	noarch
 
 #Patches
+Patch1: rteval-Replace-python-ethtool-with-inline-code.patch
+Patch2: Fix-DMI-WARNING-when-not-running-as-root.patch
+Patch3: rteval-Don-t-attempt-to-get-DMIinfo-if-there-are-dmi.patch
+Patch4: rteval-Catch-failures-in-python-dmidecode.patch
+Patch5: rteval-Change-the-default-kernel-to-compile-to-linux.patch
 
 %description
 The rteval script is a utility for measuring various aspects of
@@ -41,6 +48,11 @@ to the screen.
 
 %prep
 %setup -q
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
 
 %build
 %{__python3} setup.py build
@@ -62,6 +74,54 @@ to the screen.
 %{_bindir}/rteval
 
 %changelog
+* Mon Feb 06 2023 John Kacur <jkacur@redhat.com> - 3.5-7
+- Remove Requires python3-sphinx, as this is only needed for
+  compiling documentation, and is causing problems in testing
+Resolves: rhbz#2166355
+jiraProject ==  RHELPLAN-147318
+
+* Fri Feb 03 2023 John Kacur <jkacur@redhat.com> - 3.5-6
+- Change the default kernel to compile as a load to linux-6.1.8
+- Update requires
+Resolves: rhbz#2166355
+jiraProject ==  RHELPLAN-147318
+
+* Thu Feb 02 2023 John Kacur <jkacur@redhat.com> - 3.5-5
+- Change requires to python-sphinx
+Resolves: rhbz#2164416
+
+* Thu Feb 02 2023 John Kacur <jkacur@redhat.com> - 3.5-4
+- Catch failures in python-dmidecode
+Resolves: rhbz#2164416
+
+* Thu Oct 27 2022 John Kacur <jkacur@redhat.com> - 3.5-3
+- Fix "DMI WARNING" when not running as root
+- Don't attempt to get DMI info if dmidecode returns warnings
+Resolves: rhbz#2136924
+
+* Mon Oct 17 2022 John Kacur <jkacur@redhat.com> - 3.5-2
+- Remove dependency on python-ethtool by using inline code
+- Add Requires of python-libxml2
+Resolves: rhbz#2062388
+
+* Mon Sep 26 2022 John Kacur <jkacur@redhat.com> - 3.5-1
+- Rebase to rteval-3.5 upstream
+Resolves: rhbz#2119171
+
+* Mon Sep 26 2022 Leah Leshchinsky <lleshchi@redhat.com> - 3.4-4
+- Add measurement and load location information to the run summary report
+Resolves: rhbz#2081325
+
+* Tue Sep 13 2022 John Kacur <jkacur@rredhat.com> - 3.4-3
+- Make use of systopology instead of misc everywhere
+- Allow user to enter compressed form of cpulist
+Resolves: rhbz#2121534
+
+* Mon Sep 12 2022 John Kacur <jkacur@redhat.com> - 3.4-2
+- Add option for downloading the kernel to compile as a load
+- Add a manpage entry for the kernel download option
+Resolves: rhbz#2107711
+
 * Tue Jun 28 2022 John Kacur <jkacur@redhat.com> - 3.4-1
 - Rebase to rteval-3.4 upstream
 Resolves: rhbz#2069358
